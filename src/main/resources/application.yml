@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: ams
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/ams}
+    username: ${DB_USERNAME:ams}
+    password: ${DB_PASSWORD:ams}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    locations: classpath:db/migration
+
+server:
+  port: ${SERVER_PORT:8080}

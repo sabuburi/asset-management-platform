@@ -1,2 +1,73 @@
-# asset-management-platform
-A modernized equipment and asset management platform, extending an original high-school project with improved architecture, functionality, and scalability.
+# Asset Management Platform
+
+A modernized equipment and asset management system designed to simplify inventory tracking, equipment allocation, borrowing, and returns.
+
+## Overview
+
+This project is an extension and modernization of a high-school computer science project — the *Storage Management System* (`krm876`), a console-based Java tool built for a school MakerSpace.
+
+The original system tracked equipment in fixed grids and flat text files. This version aims to preserve its purpose while replacing its architecture with a maintainable web platform that supports both staff and student self-service.
+
+## Objectives
+
+- Modernize the original equipment management system.
+- Improve equipment inventory tracking and management.
+- Streamline equipment borrowing and returning processes.
+- Introduce user authentication and role-based access control.
+- Improve maintainability, scalability, and overall user experience.
+
+## Features
+
+> Features are subject to implementation.
+
+- [ ] Equipment registration and management
+- [ ] Inventory tracking (items, categories, storage locations)
+- [ ] Equipment borrowing and returns
+- [ ] Borrow / reservation requests with staff approval
+- [ ] Overdue tracking
+- [ ] User authentication and authorization (student, staff, admin roles)
+- [ ] Equipment availability tracking
+- [ ] Borrowing history and activity logs
+- [ ] Dashboard and reporting
+- [ ] Search and filtering
+
+## Tech Stack
+
+- **Backend:** Java 25, Spring Boot 4.0.x
+- **Database:** PostgreSQL (with Flyway migrations)
+- **Frontend:** Thymeleaf (server-rendered, in the same Spring Boot app)
+- **Tools:** Git, GitHub, Maven Wrapper, Docker Compose, JUnit
+
+## Project Structure
+
+```text
+asset-management-platform/
+├── krm876/          # Original high-school implementation (archived reference)
+├── docs/            # Architecture and design documents
+├── src/             # Spring Boot application (package-by-feature)
+├── docker-compose.yml  # Local PostgreSQL
+├── README.md
+└── .gitignore
+```
+
+## Development Roadmap
+
+- [x] Original equipment management system developed in high school
+- [x] Review and evaluate the original implementation
+- [x] Redesign the system architecture and data model
+- [ ] Set up project scaffolding and database migrations
+- [ ] Implement core modules (identity, catalog, inventory, lending)
+- [ ] Modernize the user interface
+- [ ] Expand equipment management functionality
+- [ ] Implement testing and validation
+- [ ] Deploy the updated platform
+
+## Project Background
+
+This project represents the continuation of an earlier software development experience, revisiting an existing solution with a focus on better engineering practices, maintainability, and scalability.
+
+Rather than starting from scratch, the goal is to identify opportunities for improvement and evolve the original system into a more capable platform.
+
+## License
+
+To be determined.
