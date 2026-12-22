@@ -1,5 +1,7 @@
 # Asset Management Platform
 
+[![CI](https://github.com/sabuburi/asset-management-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/sabuburi/asset-management-platform/actions/workflows/ci.yml)
+
 A modernized equipment and asset management system designed to simplify inventory tracking, equipment allocation, borrowing, and returns.
 
 ## Overview
@@ -43,9 +45,11 @@ The original system tracked equipment in fixed grids and flat text files. This v
 ```text
 asset-management-platform/
 ├── krm876/          # Original high-school implementation (archived reference)
+├── .github/workflows/ # CI: tests on H2, tests on PostgreSQL 17, Docker smoke test
 ├── docs/            # Architecture and design documents
 ├── src/             # Spring Boot application (package-by-feature)
-├── docker-compose.yml  # Local PostgreSQL
+├── Dockerfile       # Multi-stage image build (Maven + Temurin 25 JRE, non-root)
+├── docker-compose.yml  # PostgreSQL, plus optional app service under the `app` profile
 ├── README.md
 └── .gitignore
 ```
@@ -88,7 +92,38 @@ Delete the `data/` folder to reset the local database.
 
 4. Open <http://localhost:8080>. Flyway applies the database migrations on startup.
 
-Run the test suite with `./mvnw test` (uses an in-memory H2 database in PostgreSQL mode).
+### Option C: app + PostgreSQL with Docker Compose
+
+Build the image and start the whole stack (PostgreSQL + application):
+
+```bash
+docker compose --profile app up -d --build --wait
+```
+
+Open <http://localhost:8080> and log in with **admin@ams.local / admin12345** (override
+`APP_SEED_ADMIN_EMAIL`, `APP_SEED_ADMIN_PASSWORD`, `APP_SEED_ADMIN_NAME` and `POSTGRES_PASSWORD`
+in the environment before starting; change these defaults for anything beyond local use).
+The app container runs as a non-root user and exposes `GET /api/health` for liveness checks.
+Stop with `docker compose --profile app down` (add `-v` to delete the database volume).
+
+Without the `app` profile, `docker compose up -d` still starts only PostgreSQL for local development.
+
+### Tests and CI
+
+Run the test suite with `./mvnw test` (Windows: `.\mvnw.cmd test`). By default it uses an in-memory
+H2 database in PostgreSQL mode. To run the same suite against a real PostgreSQL database, point the
+test overrides at it:
+
+```powershell
+$env:AMS_TEST_DB_URL="jdbc:postgresql://localhost:5432/ams_test"
+$env:AMS_TEST_DB_DRIVER="org.postgresql.Driver"
+$env:AMS_TEST_DB_USER="ams"
+$env:AMS_TEST_DB_PASSWORD="ams"
+.\mvnw.cmd test
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the suite on H2, repeats it against PostgreSQL 17,
+and builds the Docker image and smoke-tests the Compose stack (`/api/health` and the seeded admin).
 
 See [`docs/architecture.md`](docs/architecture.md) for the design and [`docs/api.md`](docs/api.md) for the REST API.
 
@@ -119,6 +154,7 @@ stock back to availability (scheduled job, enabled by default; see `app.jobs.exp
 - [x] Implement core modules (identity, catalog, inventory, lending)
 - [x] Implement testing and validation
 - [x] Build the core user interface (web pages)
+- [x] Add Docker packaging, Compose stack and GitHub Actions CI
 - [ ] Expand equipment management functionality
 - [ ] Deploy the updated platform
 

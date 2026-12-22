@@ -2,10 +2,10 @@ spring:
   application:
     name: ams
   datasource:
-    url: jdbc:h2:mem:ams-test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
-    driver-class-name: org.h2.Driver
-    username: sa
-    password: ""
+    url: ${AMS_TEST_DB_URL:jdbc:h2:mem:ams-test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1}
+    driver-class-name: ${AMS_TEST_DB_DRIVER:org.h2.Driver}
+    username: ${AMS_TEST_DB_USER:sa}
+    password: ${AMS_TEST_DB_PASSWORD:}
   jpa:
     hibernate:
       ddl-auto: validate
