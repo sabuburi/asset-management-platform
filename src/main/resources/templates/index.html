@@ -16,6 +16,7 @@
 			<a class="button" th:href="@{/login}">Log in to continue</a>
 		</div>
 		<div class="hero-actions" sec:authorize="isAuthenticated()">
+			<a class="button" th:href="@{/dashboard}">Go to dashboard</a>
 			<span class="signed-in">Signed in as <strong sec:authentication="name">user</strong></span>
 		</div>
 	</section>

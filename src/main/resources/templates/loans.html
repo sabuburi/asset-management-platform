@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My loans')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+
+<main class="container">
+	<h1>My loans</h1>
+
+	<section class="panel">
+		<table class="table" th:if="${!loans.isEmpty()}">
+			<thead>
+				<tr><th>Items</th><th>Borrowed</th><th>Due</th><th>Returned</th><th>Status</th><th>Notes</th></tr>
+			</thead>
+			<tbody>
+				<tr th:each="loan : ${loans}">
+					<td>
+						<span th:each="line, iter : ${loan.lines}">
+							<span th:text="${line.item.name + ' × ' + line.quantity + ' (' + line.remaining + ' outstanding)'}">Item</span><br th:if="${!iter.last}">
+						</span>
+					</td>
+					<td th:text="${fmt.dt(loan.borrowedAt)}">borrowed</td>
+					<td th:text="${fmt.dt(loan.dueAt)}">due</td>
+					<td th:text="${loan.returnedAt != null ? fmt.dt(loan.returnedAt) : '—'}">—</td>
+					<td><span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(loan.status.name())}" th:text="${loan.status}">ACTIVE</span></td>
+					<td th:text="${loan.notes != null ? loan.notes : ''}"></td>
+				</tr>
+			</tbody>
+		</table>
+		<p class="empty" th:if="${loans.isEmpty()}">You have no loans yet.</p>
+	</section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

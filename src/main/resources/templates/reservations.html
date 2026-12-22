@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My reservations')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+
+<main class="container">
+	<h1>My reservations</h1>
+
+	<div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+	<div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+	<section class="panel">
+		<h2>Request equipment</h2>
+		<form class="form-grid" th:action="@{/reservations}" method="post">
+			<label>Item
+				<select name="itemId" required>
+					<option th:each="item : ${items}" th:value="${item.id}" th:text="${item.name}">Item</option>
+				</select>
+			</label>
+			<label>Quantity
+				<input type="number" name="quantity" min="1" value="1" required>
+			</label>
+			<label>Desired from
+				<input type="datetime-local" name="desiredFrom" required>
+			</label>
+			<label>Desired until
+				<input type="datetime-local" name="desiredUntil" required>
+			</label>
+			<div class="form-actions span-2">
+				<button type="submit" class="button">Submit request</button>
+			</div>
+		</form>
+	</section>
+
+	<section class="panel">
+		<h2>My requests</h2>
+		<table class="table" th:if="${!reservations.isEmpty()}">
+			<thead>
+				<tr><th>Item</th><th class="num">Qty</th><th>Desired window</th><th>Status</th><th>Location</th><th></th></tr>
+			</thead>
+			<tbody>
+				<tr th:each="r : ${reservations}">
+					<td th:text="${r.item.name}">Item</td>
+					<td class="num" th:text="${r.quantity}">1</td>
+					<td th:text="${fmt.dt(r.desiredFrom) + ' – ' + fmt.dt(r.desiredUntil)}">window</td>
+					<td><span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(r.status.name())}" th:text="${r.status}">PENDING</span></td>
+					<td th:text="${r.location != null ? r.location.code : '—'}">—</td>
+					<td>
+						<form th:if="${r.status.name() == 'PENDING' or r.status.name() == 'APPROVED'}"
+								th:action="@{/reservations/{id}/cancel(id=${r.id})}" method="post" class="inline-form">
+							<button type="submit" class="link-button">Cancel</button>
+						</form>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+		<p class="empty" th:if="${reservations.isEmpty()}">You have not made any reservation requests.</p>
+	</section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

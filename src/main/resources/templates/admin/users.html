@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Users')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+
+<main class="container">
+	<h1>Users</h1>
+
+	<div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+	<div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+	<section class="panel">
+		<h2>Create user</h2>
+		<form class="form-grid" th:action="@{/admin/users}" method="post">
+			<label>Email
+				<input type="email" name="email" required>
+			</label>
+			<label>Full name
+				<input type="text" name="fullName" required>
+			</label>
+			<label>Password
+				<input type="password" name="password" minlength="8" required>
+			</label>
+			<label>Role
+				<select name="role" required>
+					<option th:each="role : ${roles}" th:value="${role}" th:text="${role}">STUDENT</option>
+				</select>
+			</label>
+			<label>Student ID (optional)
+				<input type="text" name="studentId" maxlength="50">
+			</label>
+			<div class="form-actions span-2">
+				<button type="submit" class="button">Create user</button>
+			</div>
+		</form>
+	</section>
+
+	<section class="panel">
+		<h2>All users</h2>
+		<table class="table">
+			<thead>
+				<tr><th>Email</th><th>Full name</th><th>Role</th><th>Student ID</th><th>Status</th></tr>
+			</thead>
+			<tbody>
+				<tr th:each="user : ${users}">
+					<td th:text="${user.email}">email</td>
+					<td th:text="${user.fullName}">Name</td>
+					<td th:text="${user.role}">STUDENT</td>
+					<td th:text="${user.studentId != null ? user.studentId : '—'}">—</td>
+					<td>
+						<span class="badge" th:classappend="${user.active ? 'badge-active' : 'badge-returned'}"
+							th:text="${user.active ? 'ACTIVE' : 'INACTIVE'}">ACTIVE</span>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

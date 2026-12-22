@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inventory')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+
+<main class="container">
+	<h1>Inventory</h1>
+
+	<div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+	<div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+	<form class="search-form" th:action="@{/inventory}" method="get">
+		<input type="search" name="q" placeholder="Search by item or location…" th:value="${q}">
+		<button type="submit" class="button button-small">Search</button>
+	</form>
+
+	<section class="panel">
+		<table class="table" th:if="${!entries.isEmpty()}">
+			<thead>
+				<tr>
+					<th>Item</th>
+					<th>Location</th>
+					<th class="num">On hand</th>
+					<th class="num">Reserved</th>
+					<th class="num">On loan</th>
+					<th class="num">Available</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="entry : ${entries}">
+					<td th:text="${entry.item.name}">Gluegun</td>
+					<td th:text="${entry.location.code}">R1-C2</td>
+					<td class="num" th:text="${entry.onHand}">10</td>
+					<td class="num" th:text="${entry.reserved}">0</td>
+					<td class="num" th:text="${entry.onLoan}">0</td>
+					<td class="num"><strong th:text="${entry.available()}">10</strong></td>
+				</tr>
+			</tbody>
+		</table>
+		<p class="empty" th:if="${entries.isEmpty()}">No stock entries match your search.</p>
+	</section>
+
+	<section class="panel" th:if="${isStaff}">
+		<h2>Adjust stock</h2>
+		<p class="muted">Record new stock, broken items, or corrections.</p>
+		<form class="form-grid" th:action="@{/staff/stock/adjustments}" method="post">
+			<label>Item
+				<select name="itemId" required>
+					<option th:each="item : ${items}" th:value="${item.id}" th:text="${item.name}">Item</option>
+				</select>
+			</label>
+			<label>Location
+				<select name="locationId" required>
+					<option th:each="location : ${locations}" th:value="${location.id}" th:text="${location.code}">R1-C2</option>
+				</select>
+			</label>
+			<label>Type
+				<select name="type" required>
+					<option th:each="type : ${adjustmentTypes}" th:value="${type}" th:text="${type}">NEW</option>
+				</select>
+			</label>
+			<label>Quantity
+				<input type="number" name="quantity" min="1" value="1" required>
+			</label>
+			<label class="span-2">Reason
+				<input type="text" name="reason" maxlength="500" placeholder="Optional">
+			</label>
+			<div class="form-actions span-2">
+				<button type="submit" class="button">Apply adjustment</button>
+			</div>
+		</form>
+	</section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Catalog')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+
+<main class="container">
+	<h1>Catalog</h1>
+
+	<div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+	<div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+	<section class="panel">
+		<h2>Categories</h2>
+		<form class="form-inline" th:action="@{/staff/catalog/categories}" method="post">
+			<label>Name <input type="text" name="name" maxlength="100" required></label>
+			<button type="submit" class="button button-small">Add category</button>
+		</form>
+		<table class="table" th:if="${!categories.isEmpty()}">
+			<thead><tr><th>Name</th></tr></thead>
+			<tbody>
+				<tr th:each="category : ${categories}"><td th:text="${category.name}">Tools</td></tr>
+			</tbody>
+		</table>
+		<p class="empty" th:if="${categories.isEmpty()}">No categories yet.</p>
+	</section>
+
+	<section class="panel">
+		<h2>Storage locations</h2>
+		<form class="form-inline" th:action="@{/staff/catalog/locations}" method="post">
+			<label>Code <input type="text" name="code" maxlength="50" placeholder="R1-C2" required></label>
+			<label>Description <input type="text" name="description" maxlength="255"></label>
+			<button type="submit" class="button button-small">Add location</button>
+		</form>
+		<table class="table" th:if="${!locations.isEmpty()}">
+			<thead><tr><th>Code</th><th>Description</th></tr></thead>
+			<tbody>
+				<tr th:each="location : ${locations}">
+					<td th:text="${location.code}">R1-C2</td>
+					<td th:text="${location.description != null ? location.description : ''}"></td>
+				</tr>
+			</tbody>
+		</table>
+		<p class="empty" th:if="${locations.isEmpty()}">No locations yet.</p>
+	</section>
+
+	<section class="panel">
+		<h2>Items</h2>
+		<form class="form-grid" th:action="@{/staff/catalog/items}" method="post">
+			<label>Name
+				<input type="text" name="name" maxlength="150" required>
+			</label>
+			<label>Category
+				<select name="categoryId">
+					<option value="">— none —</option>
+					<option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}">Tools</option>
+				</select>
+			</label>
+			<label>Description
+				<input type="text" name="description" maxlength="1000">
+			</label>
+			<label>Unit
+				<input type="text" name="unit" maxlength="30" placeholder="piece">
+			</label>
+			<div class="form-actions span-2">
+				<button type="submit" class="button">Add item</button>
+			</div>
+		</form>
+
+		<table class="table" th:if="${!items.isEmpty()}">
+			<thead>
+				<tr><th>Name</th><th>Category</th><th>Unit</th><th>Status</th><th></th></tr>
+			</thead>
+			<tbody>
+				<tr th:each="item : ${items}">
+					<td th:text="${item.name}">Gluegun</td>
+					<td th:text="${item.category != null ? item.category.name : '—'}">—</td>
+					<td th:text="${item.unit}">piece</td>
+					<td>
+						<span class="badge" th:classappend="${item.active ? 'badge-active' : 'badge-returned'}"
+							th:text="${item.active ? 'ACTIVE' : 'INACTIVE'}">ACTIVE</span>
+					</td>
+					<td>
+						<form th:action="@{/staff/catalog/items/{id}/toggle(id=${item.id})}" method="post" class="inline-form">
+							<button type="submit" class="link-button" th:text="${item.active ? 'Deactivate' : 'Activate'}">Deactivate</button>
+						</form>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+		<p class="empty" th:if="${items.isEmpty()}">No items yet.</p>
+	</section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

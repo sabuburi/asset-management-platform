@@ -125,7 +125,8 @@ public class LendingService {
 		loan.addLine(new LoanLine(loan, item, location, reservation.getQuantity()));
 		reservation.fulfill();
 		reservations.save(reservation);
-		return loans.save(loan);
+		loans.save(loan);
+		return reloadLoan(loan.getId());
 	}
 
 	/**
@@ -186,7 +187,8 @@ public class LendingService {
 			inventory.checkoutDirect(item.getId(), location.getId(), request.quantity());
 			loan.addLine(new LoanLine(loan, item, location, request.quantity()));
 		}
-		return loans.save(loan);
+		loans.save(loan);
+		return reloadLoan(loan.getId());
 	}
 
 	@Transactional

@@ -20,16 +20,16 @@ The original system tracked equipment in fixed grids and flat text files. This v
 
 > Features are subject to implementation.
 
-- [ ] Equipment registration and management
-- [ ] Inventory tracking (items, categories, storage locations)
-- [ ] Equipment borrowing and returns
-- [ ] Borrow / reservation requests with staff approval
-- [ ] Overdue tracking
-- [ ] User authentication and authorization (student, staff, admin roles)
-- [ ] Equipment availability tracking
+- [x] Equipment registration and management
+- [x] Inventory tracking (items, categories, storage locations)
+- [x] Equipment borrowing and returns
+- [x] Borrow / reservation requests with staff approval
+- [x] Overdue tracking
+- [x] User authentication and authorization (student, staff, admin roles)
+- [x] Equipment availability tracking
 - [ ] Borrowing history and activity logs
-- [ ] Dashboard and reporting
-- [ ] Search and filtering
+- [x] Dashboard and reporting
+- [x] Search and filtering (inventory search; API category filter)
 
 ## Tech Stack
 
@@ -77,6 +77,21 @@ Run the test suite with `./mvnw test` (uses an in-memory H2 database in PostgreS
 
 See [`docs/architecture.md`](docs/architecture.md) for the design and [`docs/api.md`](docs/api.md) for the REST API.
 
+### Web pages
+
+After logging in at `/login`, users land on a role-aware dashboard:
+
+| Path | Who | Purpose |
+|---|---|---|
+| `/dashboard` | any signed-in user | Student stats and activity, or staff overview (pending requests, active/overdue loans, stock) |
+| `/inventory` | any signed-in user | Stock list with search; staff can record adjustments |
+| `/reservations` | any signed-in user | Request equipment and cancel own pending/approved requests |
+| `/loans` | any signed-in user | View own loans and outstanding lines |
+| `/staff/reservations` | staff/admin | Approve, reject and fulfil reservation requests |
+| `/staff/loans` | staff/admin | Create direct loans, list all/active/overdue loans, process returns |
+| `/staff/catalog` | staff/admin | Manage categories, locations and items |
+| `/admin/users` | admin | Create and list user accounts |
+
 ## Development Roadmap
 
 - [x] Original equipment management system developed in high school
@@ -85,7 +100,7 @@ See [`docs/architecture.md`](docs/architecture.md) for the design and [`docs/api
 - [x] Set up project scaffolding and database migrations
 - [x] Implement core modules (identity, catalog, inventory, lending)
 - [x] Implement testing and validation
-- [ ] Build the user interface (web pages)
+- [x] Build the core user interface (web pages)
 - [ ] Expand equipment management functionality
 - [ ] Deploy the updated platform
 

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Loans')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+
+<main class="container">
+	<h1>Loans</h1>
+
+	<div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+	<div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+	<section class="panel">
+		<h2>Create loan</h2>
+		<form class="form-grid" th:action="@{/staff/loans}" method="post">
+			<label>Borrower
+				<select name="borrowerId" required>
+					<option th:each="student : ${students}" th:value="${student.id}"
+						th:text="${student.fullName + ' (' + student.email + ')'}">Student</option>
+				</select>
+			</label>
+			<label>Item
+				<select name="itemId" required>
+					<option th:each="item : ${items}" th:value="${item.id}" th:text="${item.name}">Item</option>
+				</select>
+			</label>
+			<label>Location
+				<select name="locationId" required>
+					<option th:each="location : ${locations}" th:value="${location.id}" th:text="${location.code}">R1-C2</option>
+				</select>
+			</label>
+			<label>Quantity
+				<input type="number" name="quantity" min="1" value="1" required>
+			</label>
+			<label>Due date
+				<input type="datetime-local" name="dueAt" required>
+			</label>
+			<label>Notes
+				<input type="text" name="notes" maxlength="1000">
+			</label>
+			<div class="form-actions span-2">
+				<button type="submit" class="button">Create loan</button>
+			</div>
+		</form>
+	</section>
+
+	<nav class="tabs">
+		<a th:href="@{/staff/loans(scope='all')}" th:classappend="${scope == 'all'} ? 'tab-active' : ''" class="tab">All</a>
+		<a th:href="@{/staff/loans(scope='active')}" th:classappend="${scope == 'active'} ? 'tab-active' : ''" class="tab">Active</a>
+		<a th:href="@{/staff/loans(scope='overdue')}" th:classappend="${scope == 'overdue'} ? 'tab-active' : ''" class="tab">Overdue</a>
+	</nav>
+
+	<section class="panel">
+		<table class="table" th:if="${!loans.isEmpty()}">
+			<thead>
+				<tr><th>Borrower</th><th>Items</th><th>Due</th><th>Status</th><th>Actions</th></tr>
+			</thead>
+			<tbody>
+				<tr th:each="loan : ${loans}">
+					<td th:text="${loan.borrower.fullName}">Student</td>
+					<td>
+						<div th:each="line : ${loan.lines}" class="line-row">
+							<span th:text="${line.item.name + ' @ ' + line.location.code + ' — ' + line.quantityReturned + '/' + line.quantity + ' returned'}">Item</span>
+							<form th:if="${line.remaining > 0 and openStatuses.contains(loan.status)}"
+									th:action="@{/staff/loans/{loanId}/lines/{lineId}/return-all(loanId=${loan.id}, lineId=${line.id})}"
+									method="post" class="inline-form">
+								<button type="submit" class="link-button" th:text="${'Return ' + line.remaining}">Return</button>
+							</form>
+						</div>
+					</td>
+					<td th:text="${fmt.dt(loan.dueAt)}">due</td>
+					<td><span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(loan.status.name())}" th:text="${loan.status}">ACTIVE</span></td>
+					<td>
+						<form th:if="${openStatuses.contains(loan.status)}"
+								th:action="@{/staff/loans/{id}/return-all(id=${loan.id})}" method="post" class="inline-form">
+							<button type="submit" class="button button-small">Return all</button>
+						</form>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+		<p class="empty" th:if="${loans.isEmpty()}">No loans to show.</p>
+	</section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

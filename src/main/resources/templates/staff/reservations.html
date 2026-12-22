@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reservation requests')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+
+<main class="container">
+	<h1>Reservation requests</h1>
+
+	<div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+	<div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+	<nav class="tabs">
+		<a th:each="s : ${statuses}" th:href="@{/staff/reservations(status=${s})}"
+			th:text="${s}" th:classappend="${s == selectedStatus} ? 'tab-active' : ''" class="tab">PENDING</a>
+	</nav>
+
+	<section class="panel">
+		<table class="table" th:if="${!reservations.isEmpty()}">
+			<thead>
+				<tr>
+					<th>Requester</th><th>Item</th><th class="num">Qty</th><th>Desired window</th>
+					<th>Status</th><th>Location</th><th>Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="r : ${reservations}">
+					<td th:text="${r.requester.fullName}">Student</td>
+					<td th:text="${r.item.name}">Item</td>
+					<td class="num" th:text="${r.quantity}">1</td>
+					<td th:text="${fmt.dt(r.desiredFrom) + ' – ' + fmt.dt(r.desiredUntil)}">window</td>
+					<td><span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(r.status.name())}" th:text="${r.status}">PENDING</span></td>
+					<td th:text="${r.location != null ? r.location.code : '—'}">—</td>
+					<td class="actions">
+						<th:block th:if="${r.status.name() == 'PENDING'}">
+							<form th:action="@{/staff/reservations/{id}/approve(id=${r.id})}" method="post" class="inline-form">
+								<select name="locationId" required>
+									<option th:each="location : ${locations}" th:value="${location.id}" th:text="${location.code}">R1-C2</option>
+								</select>
+								<button type="submit" class="button button-small">Approve</button>
+							</form>
+							<form th:action="@{/staff/reservations/{id}/reject(id=${r.id})}" method="post" class="inline-form">
+								<button type="submit" class="link-button">Reject</button>
+							</form>
+						</th:block>
+						<form th:if="${r.status.name() == 'APPROVED'}" th:action="@{/staff/reservations/{id}/fulfill(id=${r.id})}" method="post" class="inline-form">
+							<input type="datetime-local" name="dueAt" required>
+							<button type="submit" class="button button-small">Fulfil as loan</button>
+						</form>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+		<p class="empty" th:if="${reservations.isEmpty()}">No reservations with status <span th:text="${selectedStatus}">PENDING</span>.</p>
+	</section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

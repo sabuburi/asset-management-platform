@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+
+<main class="container">
+	<h1>Dashboard</h1>
+	<p class="muted" th:if="${currentUser != null}">
+		Signed in as <strong th:text="${currentUser.fullName}">User</strong>
+		(<span th:text="${currentUser.role}">STUDENT</span>)
+	</p>
+
+	<!-- Staff / admin view -->
+	<div th:if="${isStaff}">
+		<div class="stats">
+			<a class="stat" th:href="@{/staff/reservations(status='PENDING')}">
+				<span class="stat-value" th:text="${pendingReservations.size()}">0</span>
+				<span class="stat-label">Pending requests</span>
+			</a>
+			<a class="stat" th:href="@{/staff/loans(scope='active')}">
+				<span class="stat-value" th:text="${activeLoans.size()}">0</span>
+				<span class="stat-label">Active loans</span>
+			</a>
+			<a class="stat" th:href="@{/staff/loans(scope='overdue')}">
+				<span class="stat-value" th:text="${overdueLoans.size()}">0</span>
+				<span class="stat-label">Overdue loans</span>
+			</a>
+			<a class="stat" th:href="@{/inventory}">
+				<span class="stat-value" th:text="${stockEntries.size()}">0</span>
+				<span class="stat-label">Stock entries</span>
+			</a>
+		</div>
+
+		<section class="panel">
+			<div class="panel-header">
+				<h2>Pending reservation requests</h2>
+				<a th:href="@{/staff/reservations}">Review all</a>
+			</div>
+			<table class="table" th:if="${!pendingReservations.isEmpty()}">
+				<thead>
+					<tr><th>Requester</th><th>Item</th><th>Qty</th><th>Desired window</th></tr>
+				</thead>
+				<tbody>
+					<tr th:each="r : ${pendingReservations}">
+						<td th:text="${r.requester.fullName}">Student</td>
+						<td th:text="${r.item.name}">Item</td>
+						<td th:text="${r.quantity}">1</td>
+						<td th:text="${fmt.dt(r.desiredFrom) + ' – ' + fmt.dt(r.desiredUntil)}">window</td>
+					</tr>
+				</tbody>
+			</table>
+			<p class="empty" th:if="${pendingReservations.isEmpty()}">No pending reservation requests.</p>
+		</section>
+
+		<section class="panel">
+			<div class="panel-header">
+				<h2>Overdue loans</h2>
+				<a th:href="@{/staff/loans(scope='overdue')}">View overdue</a>
+			</div>
+			<table class="table" th:if="${!overdueLoans.isEmpty()}">
+				<thead>
+					<tr><th>Borrower</th><th>Items</th><th>Due</th></tr>
+				</thead>
+				<tbody>
+					<tr th:each="loan : ${overdueLoans}">
+						<td th:text="${loan.borrower.fullName}">Student</td>
+						<td>
+							<span th:each="line, iter : ${loan.lines}">
+								<span th:text="${line.item.name + ' × ' + line.remaining}">Item × 1</span><span th:if="${!iter.last}">, </span>
+							</span>
+						</td>
+						<td th:text="${fmt.dt(loan.dueAt)}">due</td>
+					</tr>
+				</tbody>
+			</table>
+			<p class="empty" th:if="${overdueLoans.isEmpty()}">No overdue loans.</p>
+		</section>
+	</div>
+
+	<!-- Student view -->
+	<div th:if="${!isStaff}">
+		<div class="stats">
+			<a class="stat" th:href="@{/reservations}">
+				<span class="stat-value" th:text="${myReservations.size()}">0</span>
+				<span class="stat-label">My reservations</span>
+			</a>
+			<a class="stat" th:href="@{/loans}">
+				<span class="stat-value" th:text="${myLoans.size()}">0</span>
+				<span class="stat-label">My loans</span>
+			</a>
+		</div>
+
+		<section class="panel">
+			<div class="panel-header">
+				<h2>My reservations</h2>
+				<a th:href="@{/reservations}">Manage reservations</a>
+			</div>
+			<table class="table" th:if="${!myReservations.isEmpty()}">
+				<thead>
+					<tr><th>Item</th><th>Qty</th><th>Desired window</th><th>Status</th></tr>
+				</thead>
+				<tbody>
+					<tr th:each="r : ${myReservations}">
+						<td th:text="${r.item.name}">Item</td>
+						<td th:text="${r.quantity}">1</td>
+						<td th:text="${fmt.dt(r.desiredFrom) + ' – ' + fmt.dt(r.desiredUntil)}">window</td>
+						<td><span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(r.status.name())}" th:text="${r.status}">PENDING</span></td>
+					</tr>
+				</tbody>
+			</table>
+			<p class="empty" th:if="${myReservations.isEmpty()}">You have not requested any equipment yet.</p>
+		</section>
+
+		<section class="panel">
+			<div class="panel-header">
+				<h2>My loans</h2>
+				<a th:href="@{/loans}">View all loans</a>
+			</div>
+			<table class="table" th:if="${!myLoans.isEmpty()}">
+				<thead>
+					<tr><th>Items</th><th>Due</th><th>Status</th></tr>
+				</thead>
+				<tbody>
+					<tr th:each="loan : ${myLoans}">
+						<td>
+							<span th:each="line, iter : ${loan.lines}">
+								<span th:text="${line.item.name + ' × ' + line.quantity}">Item × 1</span><span th:if="${!iter.last}">, </span>
+							</span>
+						</td>
+						<td th:text="${fmt.dt(loan.dueAt)}">due</td>
+						<td><span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(loan.status.name())}" th:text="${loan.status}">ACTIVE</span></td>
+					</tr>
+				</tbody>
+			</table>
+			<p class="empty" th:if="${myLoans.isEmpty()}">You have no loans yet.</p>
+		</section>
+	</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

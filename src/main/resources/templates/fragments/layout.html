@@ -3,7 +3,7 @@
 <head th:fragment="head(title)">
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title th:text="${title} + ' · Asset Management Platform'">Asset Management Platform</title>
+	<title th:text="${title + ' · Asset Management Platform'}">Asset Management Platform</title>
 	<link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
@@ -11,8 +11,14 @@
 <header th:fragment="nav" class="topbar">
 	<a class="brand" th:href="@{/}">Asset Management Platform</a>
 	<nav class="nav">
-		<a th:href="@{/}">Home</a>
-		<a sec:authorize="isAuthenticated()" th:href="@{/api/me}">API</a>
+		<a sec:authorize="isAuthenticated()" th:href="@{/dashboard}">Dashboard</a>
+		<a sec:authorize="isAuthenticated()" th:href="@{/inventory}">Inventory</a>
+		<a sec:authorize="!hasAnyRole('STAFF','ADMIN')" th:href="@{/reservations}">My reservations</a>
+		<a sec:authorize="!hasAnyRole('STAFF','ADMIN')" th:href="@{/loans}">My loans</a>
+		<a sec:authorize="hasAnyRole('STAFF','ADMIN')" th:href="@{/staff/reservations}">Requests</a>
+		<a sec:authorize="hasAnyRole('STAFF','ADMIN')" th:href="@{/staff/loans}">Loans</a>
+		<a sec:authorize="hasAnyRole('STAFF','ADMIN')" th:href="@{/staff/catalog}">Catalog</a>
+		<a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/users}">Users</a>
 		<span sec:authorize="isAuthenticated()" class="nav-user">
 			<span class="user-badge" sec:authentication="name">user</span>
 			<form th:action="@{/logout}" method="post" class="inline-form">
