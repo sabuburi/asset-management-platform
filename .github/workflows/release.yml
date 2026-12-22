@@ -1,0 +1,55 @@
+name: Release Prototype
+
+on:
+  push:
+    tags:
+      - "prototype-v*"
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build, publish image and GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - name: Test and build jar
+        run: ./mvnw -B package
+      - name: Publish container image to GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE: ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh release create "$TAG" target/ams.jar \
+            --title "Asset Management Platform $TAG" \
+            --verify-tag \
+            --notes "Prototype release of the Asset Management Platform.
+
+          Run locally with the zero-setup H2 dev database (requires Java 25):
+            java -jar ams.jar --spring.profiles.active=dev
+          Then open http://localhost:8080 and sign in with admin@ams.local / admin12345.
+
+          Container image: ghcr.io/$REPO:$TAG
+          The container requires PostgreSQL via DB_URL, DB_USERNAME and DB_PASSWORD (optional APP_SEED_ADMIN_EMAIL, APP_SEED_ADMIN_PASSWORD, APP_SEED_ADMIN_NAME).
+
+          See the repository README and docs/ for web pages, API reference and configuration."

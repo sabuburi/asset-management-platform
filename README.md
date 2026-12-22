@@ -45,7 +45,7 @@ The original system tracked equipment in fixed grids and flat text files. This v
 ```text
 asset-management-platform/
 ├── krm876/          # Original high-school implementation (archived reference)
-├── .github/workflows/ # CI: tests on H2, tests on PostgreSQL 17, Docker smoke test
+├── .github/workflows/ # CI (H2, PostgreSQL 17, Docker) and prototype release workflow
 ├── docs/            # Architecture and design documents
 ├── src/             # Spring Boot application (package-by-feature)
 ├── Dockerfile       # Multi-stage image build (Maven + Temurin 25 JRE, non-root)
@@ -124,6 +124,25 @@ $env:AMS_TEST_DB_PASSWORD="ams"
 
 GitHub Actions (`.github/workflows/ci.yml`) runs the suite on H2, repeats it against PostgreSQL 17,
 and builds the Docker image and smoke-tests the Compose stack (`/api/health` and the seeded admin).
+
+### Prototype releases
+
+Tagged prototypes are published under [`prototype-v<version>` releases](https://github.com/sabuburi/asset-management-platform/releases)
+(current: `prototype-v0.1.0`). Pushing such a tag runs `.github/workflows/release.yml`, which tests the
+code, publishes the container image to GHCR and creates a GitHub Release with `ams.jar` attached.
+
+- **Runnable jar (requires Java 25):** download `ams.jar` from the release and run it with the
+  zero-setup H2 dev database:
+
+  ```powershell
+  java -jar ams.jar --spring.profiles.active=dev
+  ```
+
+  Then open <http://localhost:8080> and sign in with **admin@ams.local / admin12345**.
+
+- **Container image:** `ghcr.io/sabuburi/asset-management-platform:prototype-v0.1.0`. It requires
+  PostgreSQL via `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` (optionally `APP_SEED_ADMIN_*`), as in
+  Options B/C above.
 
 See [`docs/architecture.md`](docs/architecture.md) for the design and [`docs/api.md`](docs/api.md) for the REST API.
 

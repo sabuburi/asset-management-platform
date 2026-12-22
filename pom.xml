@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>com.krm</groupId>
 	<artifactId>ams</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>0.1.0</version>
 	<name>Asset Management Platform</name>
 	<description>Equipment and asset management system for a school MakerSpace</description>
 
