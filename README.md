@@ -4,6 +4,10 @@
 
 A modernized equipment and asset management system designed to simplify inventory tracking, equipment allocation, borrowing, and returns.
 
+> **Status:** Prototype [`prototype-v0.1.0`](https://github.com/sabuburi/asset-management-platform/releases/tag/prototype-v0.1.0) is released.
+> Upcoming work is tracked in [GitHub Issues](https://github.com/sabuburi/asset-management-platform/issues)
+> — the next batch is the [`prototype-v0.2.0` milestone](https://github.com/sabuburi/asset-management-platform/milestone/1).
+
 ## Overview
 
 This project is an extension and modernization of a high-school computer science project — the *Storage Management System* (`krm876`), a console-based Java tool built for a school MakerSpace.
@@ -164,6 +168,26 @@ After logging in at `/login`, users land on a role-aware dashboard:
 Approved reservations expire automatically once their requested holding window passes, releasing reserved
 stock back to availability (scheduled job, enabled by default; see `app.jobs.expire-reservations.*`).
 
+## Planned Work
+
+Planned improvements are tracked as [GitHub Issues](https://github.com/sabuburi/asset-management-platform/issues).
+
+### Next: `prototype-v0.2.0` ([milestone](https://github.com/sabuburi/asset-management-platform/milestone/1))
+
+- [ ] [#1 — Add demo seed data for local demos](https://github.com/sabuburi/asset-management-platform/issues/1)
+- [ ] [#2 — Implement audit logging and activity / borrowing history UI](https://github.com/sabuburi/asset-management-platform/issues/2)
+- [ ] [#3 — Build reporting views and CSV exports](https://github.com/sabuburi/asset-management-platform/issues/3)
+- [ ] [#6 — Add self-service password change and harden seeded admin](https://github.com/sabuburi/asset-management-platform/issues/6)
+- [ ] [#7 — Add due-soon and overdue notifications/indicators](https://github.com/sabuburi/asset-management-platform/issues/7)
+- [ ] [#8 — Add browser E2E tests and a stock concurrency test](https://github.com/sabuburi/asset-management-platform/issues/8)
+
+### Also planned
+
+- [ ] [#4 — Add README screenshots, demo walkthrough and architecture diagram](https://github.com/sabuburi/asset-management-platform/issues/4)
+- [ ] [#5 — Choose and add a project LICENSE](https://github.com/sabuburi/asset-management-platform/issues/5)
+- [ ] [#9 — Enable Dependabot and CodeQL](https://github.com/sabuburi/asset-management-platform/issues/9)
+- [ ] [#10 — Add Render blueprint for a live prototype deployment](https://github.com/sabuburi/asset-management-platform/issues/10)
+
 ## Development Roadmap
 
 - [x] Original equipment management system developed in high school
@@ -174,6 +198,8 @@ stock back to availability (scheduled job, enabled by default; see `app.jobs.exp
 - [x] Implement testing and validation
 - [x] Build the core user interface (web pages)
 - [x] Add Docker packaging, Compose stack and GitHub Actions CI
+- [x] Publish `prototype-v0.1.0` (GitHub Release, runnable jar and GHCR image)
+- [ ] Complete the [`prototype-v0.2.0` milestone](https://github.com/sabuburi/asset-management-platform/milestone/1)
 - [ ] Expand equipment management functionality
 - [ ] Deploy the updated platform
 
