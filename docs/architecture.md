@@ -34,7 +34,7 @@ com.krm.ams
 - `categories` — id, name (unique)
 - `locations` — id, code (unique), description
 - `items` — id, name, description, category_id, unit, active
-- `stock_entries` — id, item_id, location_id, on_hand (>= 0), reserved (>= 0), version, unique(item_id, location_id)
+- `stock_entries` — id, item_id, location_id, on_hand (>= 0), reserved (>= 0), on_loan (>= 0), version, unique(item_id, location_id); `reserved + on_loan <= on_hand`
 - `loans` — id, borrower_id, status, borrowed_at, due_at, returned_at, created_by, notes
 - `loan_lines` — id, loan_id, item_id, location_id, quantity, quantity_returned
 - `reservations` — id, requester_id, item_id, location_id (nullable; set on approval), quantity, desired_from, desired_until, status, decided_by, decided_at, created_at

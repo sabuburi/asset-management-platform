@@ -40,6 +40,11 @@ public class UserService {
 		return users.save(user);
 	}
 
+	@Transactional(readOnly = true)
+	public User getUser(Long id) {
+		return users.findById(id).orElseThrow(() -> new UserNotFoundException("User " + id + " not found"));
+	}
+
 	private static String normalizeEmail(String email) {
 		if (email == null || email.isBlank()) {
 			throw new IllegalArgumentException("Email is required");
