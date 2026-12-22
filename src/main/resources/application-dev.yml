@@ -1,0 +1,21 @@
+# Local development profile: file-backed H2 in PostgreSQL compatibility mode.
+# Run with: .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
+# Override the seed credentials with APP_SEED_ADMIN_* env vars if you like.
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/ams-dev;MODE=PostgreSQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    locations: classpath:db/migration
+
+app:
+  seed-admin:
+    email: ${APP_SEED_ADMIN_EMAIL:admin@ams.local}
+    password: ${APP_SEED_ADMIN_PASSWORD:admin12345}
+    full-name: ${APP_SEED_ADMIN_NAME:MakerSpace Admin}

@@ -52,6 +52,21 @@ asset-management-platform/
 
 ## Getting Started
 
+### Option A: zero-setup local run (H2 dev database)
+
+No PostgreSQL or Docker needed. The `dev` profile uses a file-backed H2 database in PostgreSQL
+compatibility mode at `./data/ams-dev` and seeds a local admin account:
+
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
+```
+
+Then open <http://localhost:8080> and log in with **admin@ams.local / admin12345**
+(override with `APP_SEED_ADMIN_EMAIL`, `APP_SEED_ADMIN_PASSWORD`, `APP_SEED_ADMIN_NAME` if desired).
+Delete the `data/` folder to reset the local database.
+
+### Option B: PostgreSQL
+
 1. Start PostgreSQL (or point `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` at your own instance):
 
    ```bash

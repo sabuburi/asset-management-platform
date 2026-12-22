@@ -34,3 +34,6 @@ build/
 
 ### Legacy archive (local reference only)
 krm876/
+
+### Local H2 dev database
+/data/
