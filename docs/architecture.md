@@ -37,7 +37,7 @@ com.krm.ams
 - `stock_entries` — id, item_id, location_id, on_hand (>= 0), reserved (>= 0), version, unique(item_id, location_id)
 - `loans` — id, borrower_id, status, borrowed_at, due_at, returned_at, created_by, notes
 - `loan_lines` — id, loan_id, item_id, location_id, quantity, quantity_returned
-- `reservations` — id, requester_id, item_id, quantity, desired_from, desired_until, status, decided_by, decided_at, created_at
+- `reservations` — id, requester_id, item_id, location_id (nullable; set on approval), quantity, desired_from, desired_until, status, decided_by, decided_at, created_at
 - `stock_adjustments` — id, item_id, location_id, type (`NEW`, `BROKEN`, `CORRECTION`), quantity_delta, reason, performed_by, created_at
 - `audit_log` — actor, action, entity, entity_id, before/after JSON, timestamp
 
