@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Edit item')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+
+<main class="container narrow">
+	<p><a th:href="@{/staff/catalog}">← Back to catalog</a></p>
+	<h1>Edit item</h1>
+
+	<div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+	<section class="panel">
+		<form class="form-grid" th:action="@{/staff/catalog/items/{id}(id=${item.id})}" method="post">
+			<label class="span-2">Name
+				<input type="text" name="name" th:value="${item.name}" maxlength="150" required>
+			</label>
+			<label class="span-2">Description
+				<input type="text" name="description" th:value="${item.description != null ? item.description : ''}" maxlength="1000">
+			</label>
+			<label>Category
+				<select name="categoryId">
+					<option value="">— none —</option>
+					<option th:each="category : ${categories}" th:value="${category.id}"
+						th:text="${category.name}"
+						th:selected="${item.category != null and item.category.id == category.id}">Tools</option>
+				</select>
+			</label>
+			<label>Unit
+				<input type="text" name="unit" th:value="${item.unit}" maxlength="30" placeholder="piece" required>
+			</label>
+			<div class="form-actions span-2">
+				<button type="submit" class="button">Save changes</button>
+				<a class="button button-secondary" th:href="@{/staff/catalog}">Cancel</a>
+			</div>
+		</form>
+	</section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

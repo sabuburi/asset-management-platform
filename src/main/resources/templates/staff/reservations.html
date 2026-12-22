@@ -9,6 +9,9 @@
 
 	<div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
 	<div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+	<p class="muted" th:if="${selectedStatus.name() == 'PENDING'}">
+		Choose a location with enough available stock to approve each request.
+	</p>
 
 	<nav class="tabs">
 		<a th:each="s : ${statuses}" th:href="@{/staff/reservations(status=${s})}"
@@ -35,9 +38,12 @@
 						<th:block th:if="${r.status.name() == 'PENDING'}">
 							<form th:action="@{/staff/reservations/{id}/approve(id=${r.id})}" method="post" class="inline-form">
 								<select name="locationId" required>
-									<option th:each="location : ${locations}" th:value="${location.id}" th:text="${location.code}">R1-C2</option>
+									<option th:each="option : ${r.locationOptions}" th:value="${option.id}"
+										th:disabled="${!option.feasible}"
+										th:text="${option.code + ' · ' + option.available + ' available'}">R1-C2 · 5 available</option>
 								</select>
-								<button type="submit" class="button button-small">Approve</button>
+								<button type="submit" class="button button-small" th:disabled="${!r.approvable}"
+									th:text="${r.approvable ? 'Approve' : 'No stock'}">Approve</button>
 							</form>
 							<form th:action="@{/staff/reservations/{id}/reject(id=${r.id})}" method="post" class="inline-form">
 								<button type="submit" class="link-button">Reject</button>

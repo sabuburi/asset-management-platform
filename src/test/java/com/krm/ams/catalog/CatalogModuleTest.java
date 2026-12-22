@@ -96,6 +96,22 @@ class CatalogModuleTest {
 	}
 
 	@Test
+	void updateItemDetailsCanClearOptionalFieldsAndDefaultsUnit() {
+		Category tools = catalogService.createCategory("Tools");
+		Item item = catalogService.createItem("Gluegun", "Hot glue", tools.getId(), "box");
+		catalogService.createItem("Stapler", null, null, null);
+
+		Item updated = catalogService.updateItemDetails(item.getId(), " Gluegun ", "  ", null, " ");
+
+		assertThat(updated.getName()).isEqualTo("Gluegun");
+		assertThat(updated.getDescription()).isNull();
+		assertThat(updated.getCategory()).isNull();
+		assertThat(updated.getUnit()).isEqualTo("piece");
+		assertThatThrownBy(() -> catalogService.updateItemDetails(item.getId(), "stapler", null, null, null))
+			.isInstanceOf(DuplicateCatalogEntryException.class);
+	}
+
+	@Test
 	void inactiveItemsAreHiddenFromDefaultListing() {
 		catalogService.createItem("Stapler", null, null, null);
 		Item gluegun = catalogService.createItem("Gluegun", null, null, null);

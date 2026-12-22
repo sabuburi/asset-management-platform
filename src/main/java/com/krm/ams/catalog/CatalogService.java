@@ -103,6 +103,27 @@ public class CatalogService {
 		return items.save(item);
 	}
 
+	/**
+	 * Replaces the editable details of an item. Optional fields are cleared when
+	 * {@code null}/blank, and a missing unit falls back to the default unit.
+	 */
+	@Transactional
+	public Item updateItemDetails(Long id, String name, String description, Long categoryId, String unit) {
+		Item item = getItem(id);
+		String normalizedName = requireText(name, "Item name").trim();
+		items.findByNameIgnoreCase(normalizedName)
+			.filter(existing -> !existing.getId().equals(id))
+			.ifPresent(existing -> {
+				throw new DuplicateCatalogEntryException("Item '" + normalizedName + "' already exists");
+			});
+		Category category = resolveCategory(categoryId);
+		item.setName(normalizedName);
+		item.setDescription(trimToNull(description));
+		item.setCategory(category);
+		item.setUnit(normalizeUnit(unit));
+		return items.save(item);
+	}
+
 	@Transactional
 	public Item setItemActive(Long id, boolean active) {
 		Item item = getItem(id);

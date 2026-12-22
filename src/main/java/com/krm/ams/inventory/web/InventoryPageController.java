@@ -48,6 +48,7 @@ public class InventoryPageController {
 		}
 		model.addAttribute("entries", entries);
 		model.addAttribute("q", q == null ? "" : q);
+		model.addAttribute("adjustments", inventory.listAdjustments().stream().limit(50).toList());
 		boolean staff = user.getRole() == Role.STAFF || user.getRole() == Role.ADMIN;
 		model.addAttribute("isStaff", staff);
 		if (staff) {

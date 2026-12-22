@@ -291,6 +291,20 @@ class LendingModuleTest {
 		assertThat(lendingService.expireReservations()).isZero();
 	}
 
+	@Test
+	void expiryJobExpiresApprovedReservationsAndReleasesStock() {
+		requestedApprovedReservation(5);
+		ReservationExpiryJob job = new ReservationExpiryJob(lendingService);
+
+		mutableClock().advance(Duration.ofDays(3));
+		job.expireReservations();
+		job.expireReservations();
+
+		assertThat(stock().getReserved()).isZero();
+		assertThat(stock().available()).isEqualTo(10);
+		assertThat(lendingService.listReservationsByStatus(ReservationStatus.EXPIRED)).hasSize(1);
+	}
+
 	// ---- Loans ----
 
 	@Test

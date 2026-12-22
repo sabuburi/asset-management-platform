@@ -80,7 +80,8 @@
 						<span class="badge" th:classappend="${item.active ? 'badge-active' : 'badge-returned'}"
 							th:text="${item.active ? 'ACTIVE' : 'INACTIVE'}">ACTIVE</span>
 					</td>
-					<td>
+					<td class="actions">
+						<a th:href="@{/staff/catalog/items/{id}/edit(id=${item.id})}">Edit</a>
 						<form th:action="@{/staff/catalog/items/{id}/toggle(id=${item.id})}" method="post" class="inline-form">
 							<button type="submit" class="link-button" th:text="${item.active ? 'Deactivate' : 'Activate'}">Deactivate</button>
 						</form>

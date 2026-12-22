@@ -20,3 +20,8 @@ app:
     email: ${APP_SEED_ADMIN_EMAIL:}
     password: ${APP_SEED_ADMIN_PASSWORD:}
     full-name: ${APP_SEED_ADMIN_NAME:MakerSpace Admin}
+  jobs:
+    expire-reservations:
+      enabled: true
+      fixed-delay-ms: 3600000
+      initial-delay-ms: 60000

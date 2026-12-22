@@ -4,8 +4,10 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -19,12 +21,17 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.krm.ams.catalog.CatalogService;
+import com.krm.ams.catalog.Item;
+import com.krm.ams.catalog.Location;
 import com.krm.ams.identity.Role;
 import com.krm.ams.identity.User;
 import com.krm.ams.identity.UserService;
+import com.krm.ams.inventory.InventoryService;
+import com.krm.ams.inventory.StockEntry;
 import com.krm.ams.lending.LendingService;
 import com.krm.ams.lending.Loan;
 import com.krm.ams.lending.LoanLineRequest;
+import com.krm.ams.lending.Reservation;
 import com.krm.ams.lending.ReservationStatus;
 
 @Controller
@@ -32,11 +39,14 @@ public class LendingPageController {
 
 	private final LendingService lending;
 	private final CatalogService catalog;
+	private final InventoryService inventory;
 	private final UserService users;
 
-	public LendingPageController(LendingService lending, CatalogService catalog, UserService users) {
+	public LendingPageController(LendingService lending, CatalogService catalog, InventoryService inventory,
+			UserService users) {
 		this.lending = lending;
 		this.catalog = catalog;
+		this.inventory = inventory;
 		this.users = users;
 	}
 
@@ -92,11 +102,30 @@ public class LendingPageController {
 	@GetMapping("/staff/reservations")
 	@PreAuthorize("hasRole('STAFF')")
 	public String staffReservations(@RequestParam(defaultValue = "PENDING") ReservationStatus status, Model model) {
-		model.addAttribute("reservations", lending.listReservationsByStatus(status));
+		List<Location> locations = catalog.listLocations();
+		Map<String, Integer> availability = new HashMap<>();
+		for (StockEntry entry : inventory.listStock()) {
+			availability.put(availabilityKey(entry.getItem().getId(), entry.getLocation().getId()), entry.available());
+		}
+		List<ReservationRow> rows = lending.listReservationsByStatus(status)
+			.stream()
+			.map(reservation -> new ReservationRow(reservation, locations.stream()
+				.map(location -> {
+					int available = availability.getOrDefault(
+							availabilityKey(reservation.getItem().getId(), location.getId()), 0);
+					return new LocationOption(location.getId(), location.getCode(), available,
+							available >= reservation.getQuantity());
+				})
+				.toList()))
+			.toList();
+		model.addAttribute("reservations", rows);
 		model.addAttribute("selectedStatus", status);
 		model.addAttribute("statuses", ReservationStatus.values());
-		model.addAttribute("locations", catalog.listLocations());
 		return "staff/reservations";
+	}
+
+	private static String availabilityKey(Long itemId, Long locationId) {
+		return itemId + ":" + locationId;
 	}
 
 	@PostMapping("/staff/reservations/{id}/approve")
@@ -219,6 +248,96 @@ public class LendingPageController {
 			redirect.addFlashAttribute("error", ex.getMessage());
 		}
 		return "redirect:/staff/loans";
+	}
+
+	/**
+	 * Reservation plus per-location stock availability for the approval form.
+	 */
+	public static final class ReservationRow {
+
+		private final Reservation reservation;
+		private final List<LocationOption> locationOptions;
+
+		ReservationRow(Reservation reservation, List<LocationOption> locationOptions) {
+			this.reservation = reservation;
+			this.locationOptions = locationOptions;
+		}
+
+		public Long getId() {
+			return reservation.getId();
+		}
+
+		public User getRequester() {
+			return reservation.getRequester();
+		}
+
+		public Item getItem() {
+			return reservation.getItem();
+		}
+
+		public int getQuantity() {
+			return reservation.getQuantity();
+		}
+
+		public Instant getDesiredFrom() {
+			return reservation.getDesiredFrom();
+		}
+
+		public Instant getDesiredUntil() {
+			return reservation.getDesiredUntil();
+		}
+
+		public ReservationStatus getStatus() {
+			return reservation.getStatus();
+		}
+
+		public Location getLocation() {
+			return reservation.getLocation();
+		}
+
+		public List<LocationOption> getLocationOptions() {
+			return locationOptions;
+		}
+
+		public boolean isApprovable() {
+			return locationOptions.stream().anyMatch(LocationOption::isFeasible);
+		}
+
+	}
+
+	/**
+	 * A selectable storage location with its current availability for the requested item.
+	 */
+	public static final class LocationOption {
+
+		private final Long id;
+		private final String code;
+		private final int available;
+		private final boolean feasible;
+
+		LocationOption(Long id, String code, int available, boolean feasible) {
+			this.id = id;
+			this.code = code;
+			this.available = available;
+			this.feasible = feasible;
+		}
+
+		public Long getId() {
+			return id;
+		}
+
+		public String getCode() {
+			return code;
+		}
+
+		public int getAvailable() {
+			return available;
+		}
+
+		public boolean isFeasible() {
+			return feasible;
+		}
+
 	}
 
 	private static Instant parseDateTime(String value, String field) {

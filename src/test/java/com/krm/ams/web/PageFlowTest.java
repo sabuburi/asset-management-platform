@@ -103,7 +103,10 @@ class PageFlowTest {
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("Gluegun")))
 			.andExpect(content().string(containsString("R1-C2")))
-			.andExpect(content().string(not(containsString("Adjust stock"))));
+			.andExpect(content().string(not(containsString("Adjust stock"))))
+			.andExpect(content().string(containsString("Adjustment history")))
+			.andExpect(content().string(containsString("Initial")))
+			.andExpect(content().string(containsString("Staff User")));
 	}
 
 	@Test
@@ -199,6 +202,62 @@ class PageFlowTest {
 			.andExpect(flash().attributeExists("error"));
 	}
 
+	@Test
+	void staffCanEditItemThroughFormIncludingClearingOptionalFields() throws Exception {
+		var tools = catalogService.createCategory("Tools");
+		var safety = catalogService.createCategory("Safety");
+		Item item = catalogService.createItem("Gluegun", "Hot glue", tools.getId(), "piece");
+
+		mockMvc.perform(get("/staff/catalog/items/" + item.getId() + "/edit").with(asStaff()))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("Edit item")))
+			.andExpect(content().string(containsString("Gluegun")))
+			.andExpect(content().string(containsString("Tools")));
+
+		mockMvc.perform(get("/staff/catalog/items/" + item.getId() + "/edit").with(asStudent()))
+			.andExpect(status().isForbidden());
+
+		mockMvc.perform(post("/staff/catalog/items/" + item.getId()).with(asStaff()).with(csrf())
+				.param("name", "Safety Gluegun")
+				.param("description", "Lab eye protection")
+				.param("categoryId", safety.getId().toString())
+				.param("unit", "PAIR"))
+			.andExpect(status().is3xxRedirection())
+			.andExpect(redirectedUrl("/staff/catalog"))
+			.andExpect(flash().attribute("success", "Item updated."));
+
+		Item updated = catalogService.getItem(item.getId());
+		assertThat(updated.getName()).isEqualTo("Safety Gluegun");
+		assertThat(updated.getDescription()).isEqualTo("Lab eye protection");
+		assertThat(updated.getCategory().getId()).isEqualTo(safety.getId());
+		assertThat(updated.getUnit()).isEqualTo("pair");
+
+		mockMvc.perform(post("/staff/catalog/items/" + item.getId()).with(asStaff()).with(csrf())
+				.param("name", "Safety Gluegun")
+				.param("description", "")
+				.param("categoryId", "")
+				.param("unit", ""))
+			.andExpect(status().is3xxRedirection())
+			.andExpect(redirectedUrl("/staff/catalog"));
+
+		Item cleared = catalogService.getItem(item.getId());
+		assertThat(cleared.getDescription()).isNull();
+		assertThat(cleared.getCategory()).isNull();
+		assertThat(cleared.getUnit()).isEqualTo("piece");
+	}
+
+	@Test
+	void duplicateItemRenameRedirectsBackToEditWithError() throws Exception {
+		catalogService.createItem("Stapler", null, null, null);
+		Item gluegun = catalogService.createItem("Gluegun", null, null, null);
+
+		mockMvc.perform(post("/staff/catalog/items/" + gluegun.getId()).with(asStaff()).with(csrf())
+				.param("name", "stapler"))
+			.andExpect(status().is3xxRedirection())
+			.andExpect(redirectedUrl("/staff/catalog/items/" + gluegun.getId() + "/edit"))
+			.andExpect(flash().attributeExists("error"));
+	}
+
 	// ---- Inventory adjustment form ----
 
 	@Test
@@ -225,6 +284,13 @@ class PageFlowTest {
 		mockMvc.perform(get("/inventory").with(asStudent()).param("q", "no-such-item"))
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("No stock entries match")));
+
+		mockMvc.perform(get("/inventory").with(asStudent()))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("Adjustment history")))
+			.andExpect(content().string(containsString("Delivery")))
+			.andExpect(content().string(containsString("Staff User")))
+			.andExpect(content().string(containsString("+7")));
 	}
 
 	// ---- Student reservation pages ----
@@ -277,6 +343,47 @@ class PageFlowTest {
 	}
 
 	// ---- Staff reservation and loan pages ----
+
+	@Test
+	void staffReservationPageShowsAvailabilityAndDisablesInsufficientLocations() throws Exception {
+		Item item = catalogService.createItem("Gluegun", null, null, null);
+		Location full = catalogService.createLocation("FULL", null);
+		Location low = catalogService.createLocation("LOW", null);
+		catalogService.createLocation("EMPTY", null);
+		inventoryService.adjustStock(item.getId(), full.getId(), AdjustmentType.NEW, 5, null, staff.getId());
+		inventoryService.adjustStock(item.getId(), low.getId(), AdjustmentType.NEW, 2, null, staff.getId());
+		lendingService.requestReservation(student.getId(), item.getId(), 3,
+				Instant.parse("2027-01-10T08:00:00Z"), Instant.parse("2027-01-12T08:00:00Z"));
+		lendingService.requestReservation(student.getId(), item.getId(), 10,
+				Instant.parse("2027-01-10T08:00:00Z"), Instant.parse("2027-01-12T08:00:00Z"));
+
+		mockMvc.perform(get("/staff/reservations").with(asStaff()))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("FULL · 5 available")))
+			.andExpect(content().string(containsString("LOW · 2 available")))
+			.andExpect(content().string(containsString("EMPTY · 0 available")))
+			.andExpect(content().string(containsString("disabled=\"disabled\"")))
+			.andExpect(content().string(containsString("No stock")));
+	}
+
+	@Test
+	void approvingWithoutEnoughStockShowsFlashErrorAndLeavesRequestPending() throws Exception {
+		Item item = catalogService.createItem("Gluegun", null, null, null);
+		Location shelf = catalogService.createLocation("R1-C2", null);
+		inventoryService.adjustStock(item.getId(), shelf.getId(), AdjustmentType.NEW, 2, null, staff.getId());
+		var reservation = lendingService.requestReservation(student.getId(), item.getId(), 3,
+				Instant.parse("2027-01-10T08:00:00Z"), Instant.parse("2027-01-12T08:00:00Z"));
+
+		mockMvc.perform(post("/staff/reservations/" + reservation.getId() + "/approve")
+				.with(asStaff()).with(csrf())
+				.param("locationId", shelf.getId().toString()))
+			.andExpect(status().is3xxRedirection())
+			.andExpect(redirectedUrl("/staff/reservations"))
+			.andExpect(flash().attributeExists("error"));
+
+		assertThat(lendingService.getReservation(reservation.getId()).getStatus())
+			.isEqualTo(ReservationStatus.PENDING);
+	}
 
 	@Test
 	void staffCanApproveAndFulfillReservationThroughPages() throws Exception {

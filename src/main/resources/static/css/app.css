@@ -507,6 +507,38 @@ h2 {
 	margin-bottom: 0.25rem;
 }
 
+.button-secondary {
+	background: #e8edf2;
+	color: var(--text);
+}
+
+.button-secondary:hover {
+	background: #d7e0e8;
+}
+
+.button:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+.button:disabled:hover {
+	background: var(--primary);
+}
+
+.table .actions a {
+	margin-right: 0.75rem;
+}
+
+.delta-positive {
+	color: var(--success);
+	font-weight: 600;
+}
+
+.delta-negative {
+	color: var(--danger);
+	font-weight: 600;
+}
+
 @media (max-width: 640px) {
 	.form-grid {
 		grid-template-columns: 1fr;

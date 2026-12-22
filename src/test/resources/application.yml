@@ -12,3 +12,8 @@ spring:
     open-in-view: false
   flyway:
     locations: classpath:db/migration
+
+app:
+  jobs:
+    expire-reservations:
+      enabled: false

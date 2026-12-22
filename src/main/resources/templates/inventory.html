@@ -71,6 +71,39 @@
 			</div>
 		</form>
 	</section>
+
+	<section class="panel">
+		<h2>Adjustment history</h2>
+		<p class="muted">Most recent 50 stock adjustments.</p>
+		<table class="table" th:if="${!adjustments.isEmpty()}">
+			<thead>
+				<tr>
+					<th>When</th>
+					<th>Item</th>
+					<th>Location</th>
+					<th>Type</th>
+					<th class="num">Change</th>
+					<th>Reason</th>
+					<th>By</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="adjustment : ${adjustments}">
+					<td th:text="${fmt.dt(adjustment.createdAt)}">2026-01-01 10:00</td>
+					<td th:text="${adjustment.item.name}">Gluegun</td>
+					<td th:text="${adjustment.location.code}">R1-C2</td>
+					<td th:text="${adjustment.type}">NEW</td>
+					<td class="num">
+						<span th:class="${adjustment.quantityDelta > 0 ? 'delta-positive' : 'delta-negative'}"
+							th:text="${(adjustment.quantityDelta > 0 ? '+' : '') + adjustment.quantityDelta}">+5</span>
+					</td>
+					<td th:text="${adjustment.reason != null ? adjustment.reason : '—'}">Initial stock</td>
+					<td th:text="${adjustment.performedBy.fullName}">Staff User</td>
+				</tr>
+			</tbody>
+		</table>
+		<p class="empty" th:if="${adjustments.isEmpty()}">No stock adjustments recorded yet.</p>
+	</section>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>

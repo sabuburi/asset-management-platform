@@ -71,6 +71,37 @@ public class CatalogPageController {
 		return "redirect:/staff/catalog";
 	}
 
+	@GetMapping("/staff/catalog/items/{id}/edit")
+	@PreAuthorize("hasRole('STAFF')")
+	public String editItemPage(@PathVariable Long id, Model model, RedirectAttributes redirect) {
+		try {
+			model.addAttribute("item", catalog.getItem(id));
+			model.addAttribute("categories", catalog.listCategories());
+			return "staff/item-edit";
+		}
+		catch (RuntimeException ex) {
+			redirect.addFlashAttribute("error", ex.getMessage());
+			return "redirect:/staff/catalog";
+		}
+	}
+
+	@PostMapping("/staff/catalog/items/{id}")
+	@PreAuthorize("hasRole('STAFF')")
+	public String updateItem(@PathVariable Long id, @RequestParam String name,
+			@RequestParam(required = false) String description,
+			@RequestParam(required = false) Long categoryId, @RequestParam(required = false) String unit,
+			RedirectAttributes redirect) {
+		try {
+			catalog.updateItemDetails(id, name, description, categoryId, unit);
+			redirect.addFlashAttribute("success", "Item updated.");
+			return "redirect:/staff/catalog";
+		}
+		catch (RuntimeException ex) {
+			redirect.addFlashAttribute("error", ex.getMessage());
+			return "redirect:/staff/catalog/items/" + id + "/edit";
+		}
+	}
+
 	@PostMapping("/staff/catalog/items/{id}/toggle")
 	@PreAuthorize("hasRole('STAFF')")
 	public String toggleItem(@PathVariable Long id, RedirectAttributes redirect) {

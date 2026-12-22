@@ -99,13 +99,16 @@ After logging in at `/login`, users land on a role-aware dashboard:
 | Path | Who | Purpose |
 |---|---|---|
 | `/dashboard` | any signed-in user | Student stats and activity, or staff overview (pending requests, active/overdue loans, stock) |
-| `/inventory` | any signed-in user | Stock list with search; staff can record adjustments |
+| `/inventory` | any signed-in user | Stock list with search and recent adjustment history; staff can record adjustments |
 | `/reservations` | any signed-in user | Request equipment and cancel own pending/approved requests |
 | `/loans` | any signed-in user | View own loans and outstanding lines |
-| `/staff/reservations` | staff/admin | Approve, reject and fulfil reservation requests |
+| `/staff/reservations` | staff/admin | Approve (shows available stock per location), reject and fulfil reservation requests |
 | `/staff/loans` | staff/admin | Create direct loans, list all/active/overdue loans, process returns |
-| `/staff/catalog` | staff/admin | Manage categories, locations and items |
+| `/staff/catalog` | staff/admin | Manage categories, locations and items (create, edit details, activate/deactivate) |
 | `/admin/users` | admin | Create and list user accounts |
+
+Approved reservations expire automatically once their requested holding window passes, releasing reserved
+stock back to availability (scheduled job, enabled by default; see `app.jobs.expire-reservations.*`).
 
 ## Development Roadmap
 
