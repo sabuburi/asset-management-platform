@@ -126,7 +126,7 @@ public class InventoryService {
 
 	@Transactional(readOnly = true)
 	public StockEntry getStock(Long itemId, Long locationId) {
-		return stockEntries.findByItemIdAndLocationId(itemId, locationId)
+		return stockEntries.findByItemIdAndLocationIdWithDetails(itemId, locationId)
 			.orElseThrow(() -> new StockEntryNotFoundException(
 					"No stock entry for item " + itemId + " at location " + locationId));
 	}
@@ -143,12 +143,12 @@ public class InventoryService {
 
 	@Transactional(readOnly = true)
 	public List<StockAdjustment> listAdjustments() {
-		return adjustments.findAllByOrderByCreatedAtDesc();
+		return adjustments.findAllWithDetails();
 	}
 
 	@Transactional(readOnly = true)
 	public List<StockAdjustment> listAdjustmentsForItem(Long itemId) {
-		return adjustments.findByItemIdOrderByCreatedAtDesc(itemId);
+		return adjustments.findByItemIdWithDetails(itemId);
 	}
 
 	// ---- Helpers ----

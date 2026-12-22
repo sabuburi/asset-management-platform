@@ -112,7 +112,8 @@ public class CatalogService {
 
 	@Transactional(readOnly = true)
 	public Item getItem(Long id) {
-		return items.findById(id).orElseThrow(() -> new CatalogNotFoundException("Item " + id + " not found"));
+		return items.findWithCategoryById(id)
+			.orElseThrow(() -> new CatalogNotFoundException("Item " + id + " not found"));
 	}
 
 	@Transactional(readOnly = true)

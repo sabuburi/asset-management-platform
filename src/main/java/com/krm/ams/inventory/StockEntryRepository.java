@@ -14,6 +14,10 @@ public interface StockEntryRepository extends JpaRepository<StockEntry, Long> {
 
 	Optional<StockEntry> findByItemIdAndLocationId(Long itemId, Long locationId);
 
+	@Query("select s from StockEntry s join fetch s.item join fetch s.location where s.item.id = :itemId and s.location.id = :locationId")
+	Optional<StockEntry> findByItemIdAndLocationIdWithDetails(@Param("itemId") Long itemId,
+			@Param("locationId") Long locationId);
+
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select s from StockEntry s where s.item.id = :itemId and s.location.id = :locationId")
 	Optional<StockEntry> findByItemAndLocationForUpdate(@Param("itemId") Long itemId, @Param("locationId") Long locationId);

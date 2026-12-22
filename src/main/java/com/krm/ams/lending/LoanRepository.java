@@ -18,19 +18,19 @@ public interface LoanRepository extends JpaRepository<Loan, Long> {
 	@Query("select l from Loan l where l.id = :id")
 	Optional<Loan> findByIdForUpdate(@Param("id") Long id);
 
-	@Query("select l from Loan l left join fetch l.lines ll left join fetch ll.item left join fetch ll.location join fetch l.borrower where l.id = :id")
+	@Query("select distinct l from Loan l left join fetch l.lines ll left join fetch ll.item left join fetch ll.location join fetch l.borrower join fetch l.createdBy where l.id = :id")
 	Optional<Loan> findByIdWithLines(@Param("id") Long id);
 
-	@Query("select distinct l from Loan l join fetch l.lines ll join fetch ll.item join fetch ll.location order by l.borrowedAt desc")
+	@Query("select distinct l from Loan l join fetch l.lines ll join fetch ll.item join fetch ll.location join fetch l.borrower join fetch l.createdBy order by l.borrowedAt desc")
 	List<Loan> findAllWithLines();
 
-	@Query("select distinct l from Loan l join fetch l.lines ll join fetch ll.item join fetch ll.location where l.borrower.id = :borrowerId order by l.borrowedAt desc")
+	@Query("select distinct l from Loan l join fetch l.lines ll join fetch ll.item join fetch ll.location join fetch l.borrower join fetch l.createdBy where l.borrower.id = :borrowerId order by l.borrowedAt desc")
 	List<Loan> findByBorrowerIdWithLines(@Param("borrowerId") Long borrowerId);
 
-	@Query("select distinct l from Loan l join fetch l.lines ll join fetch ll.item join fetch ll.location where l.status in :statuses order by l.dueAt asc")
+	@Query("select distinct l from Loan l join fetch l.lines ll join fetch ll.item join fetch ll.location join fetch l.borrower join fetch l.createdBy where l.status in :statuses order by l.dueAt asc")
 	List<Loan> findByStatusInWithLines(@Param("statuses") Collection<LoanStatus> statuses);
 
-	@Query("select distinct l from Loan l join fetch l.lines ll join fetch ll.item join fetch ll.location where l.status in :statuses and l.dueAt < :now order by l.dueAt asc")
+	@Query("select distinct l from Loan l join fetch l.lines ll join fetch ll.item join fetch ll.location join fetch l.borrower join fetch l.createdBy where l.status in :statuses and l.dueAt < :now order by l.dueAt asc")
 	List<Loan> findOverdueWithLines(@Param("statuses") Collection<LoanStatus> statuses, @Param("now") Instant now);
 
 }

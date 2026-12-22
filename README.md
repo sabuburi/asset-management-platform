@@ -50,16 +50,43 @@ asset-management-platform/
 └── .gitignore
 ```
 
+## Getting Started
+
+1. Start PostgreSQL (or point `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` at your own instance):
+
+   ```bash
+   docker compose up -d
+   ```
+
+2. (Optional) Seed an initial admin account:
+
+   ```bash
+   set APP_SEED_ADMIN_EMAIL=admin@example.com      # PowerShell: $env:APP_SEED_ADMIN_EMAIL="..."
+   set APP_SEED_ADMIN_PASSWORD=change-me-please
+   ```
+
+3. Run the application:
+
+   ```bash
+   ./mvnw spring-boot:run       # Windows: .\mvnw.cmd spring-boot:run
+   ```
+
+4. Open <http://localhost:8080>. Flyway applies the database migrations on startup.
+
+Run the test suite with `./mvnw test` (uses an in-memory H2 database in PostgreSQL mode).
+
+See [`docs/architecture.md`](docs/architecture.md) for the design and [`docs/api.md`](docs/api.md) for the REST API.
+
 ## Development Roadmap
 
 - [x] Original equipment management system developed in high school
 - [x] Review and evaluate the original implementation
 - [x] Redesign the system architecture and data model
-- [ ] Set up project scaffolding and database migrations
-- [ ] Implement core modules (identity, catalog, inventory, lending)
-- [ ] Modernize the user interface
+- [x] Set up project scaffolding and database migrations
+- [x] Implement core modules (identity, catalog, inventory, lending)
+- [x] Implement testing and validation
+- [ ] Build the user interface (web pages)
 - [ ] Expand equipment management functionality
-- [ ] Implement testing and validation
 - [ ] Deploy the updated platform
 
 ## Project Background

@@ -61,7 +61,8 @@ public class LendingService {
 		if (!item.isActive()) {
 			throw new IllegalArgumentException("Item '" + item.getName() + "' is not active");
 		}
-		return reservations.save(new Reservation(requester, item, quantity, desiredFrom, desiredUntil));
+		Reservation reservation = reservations.save(new Reservation(requester, item, quantity, desiredFrom, desiredUntil));
+		return reloadReservation(reservation.getId());
 	}
 
 	@Transactional
@@ -72,7 +73,8 @@ public class LendingService {
 		Location location = catalog.getLocation(locationId);
 		inventory.reserve(reservation.getItem().getId(), location.getId(), reservation.getQuantity());
 		reservation.approve(location, staff, clock.instant());
-		return reservations.save(reservation);
+		reservations.save(reservation);
+		return reloadReservation(reservationId);
 	}
 
 	@Transactional
@@ -81,7 +83,8 @@ public class LendingService {
 		requireReservationStatus(reservation, ReservationStatus.PENDING);
 		User staff = users.getUser(staffId);
 		reservation.reject(staff, clock.instant());
-		return reservations.save(reservation);
+		reservations.save(reservation);
+		return reloadReservation(reservationId);
 	}
 
 	@Transactional
@@ -99,7 +102,8 @@ public class LendingService {
 					reservation.getQuantity());
 		}
 		reservation.cancel();
-		return reservations.save(reservation);
+		reservations.save(reservation);
+		return reloadReservation(reservationId);
 	}
 
 	/**
@@ -144,18 +148,18 @@ public class LendingService {
 
 	@Transactional(readOnly = true)
 	public Reservation getReservation(Long reservationId) {
-		return reservations.findById(reservationId)
+		return reservations.findByIdWithDetails(reservationId)
 			.orElseThrow(() -> new ReservationNotFoundException("Reservation " + reservationId + " not found"));
 	}
 
 	@Transactional(readOnly = true)
 	public List<Reservation> listReservationsForRequester(Long requesterId) {
-		return reservations.findByRequesterIdOrderByCreatedAtDesc(requesterId);
+		return reservations.findByRequesterIdWithDetails(requesterId);
 	}
 
 	@Transactional(readOnly = true)
 	public List<Reservation> listReservationsByStatus(ReservationStatus status) {
-		return reservations.findByStatusOrderByCreatedAtDesc(status);
+		return reservations.findByStatusWithDetails(status);
 	}
 
 	// ---- Loans ----
@@ -199,7 +203,8 @@ public class LendingService {
 		line.recordReturn(quantity);
 		inventory.checkin(line.getItem().getId(), line.getLocation().getId(), quantity);
 		loan.refreshReturnState(clock.instant());
-		return loans.save(loan);
+		loans.save(loan);
+		return reloadLoan(loanId);
 	}
 
 	/**
@@ -219,7 +224,8 @@ public class LendingService {
 			}
 		}
 		loan.refreshReturnState(clock.instant());
-		return loans.save(loan);
+		loans.save(loan);
+		return reloadLoan(loanId);
 	}
 
 	@Transactional(readOnly = true)
@@ -261,6 +267,16 @@ public class LendingService {
 
 	private Loan lockLoan(Long loanId) {
 		return loans.findByIdForUpdate(loanId)
+			.orElseThrow(() -> new LoanNotFoundException("Loan " + loanId + " not found"));
+	}
+
+	private Reservation reloadReservation(Long reservationId) {
+		return reservations.findByIdWithDetails(reservationId)
+			.orElseThrow(() -> new ReservationNotFoundException("Reservation " + reservationId + " not found"));
+	}
+
+	private Loan reloadLoan(Long loanId) {
+		return loans.findByIdWithLines(loanId)
 			.orElseThrow(() -> new LoanNotFoundException("Loan " + loanId + " not found"));
 	}
 

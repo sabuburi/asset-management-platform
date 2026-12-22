@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="${title} + ' · Asset Management Platform'">Asset Management Platform</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<header th:fragment="nav" class="topbar">
+	<a class="brand" th:href="@{/}">Asset Management Platform</a>
+	<nav class="nav">
+		<a th:href="@{/}">Home</a>
+		<a sec:authorize="isAuthenticated()" th:href="@{/api/me}">API</a>
+		<span sec:authorize="isAuthenticated()" class="nav-user">
+			<span class="user-badge" sec:authentication="name">user</span>
+			<form th:action="@{/logout}" method="post" class="inline-form">
+				<button type="submit" class="link-button">Log out</button>
+			</form>
+		</span>
+		<a sec:authorize="!isAuthenticated()" class="button button-small" th:href="@{/login}">Log in</a>
+	</nav>
+</header>
+
+<footer th:fragment="footer" class="footer">
+	<span>Asset Management Platform</span>
+	<span>MakerSpace storage management</span>
+</footer>
+
+</body>
+</html>

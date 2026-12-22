@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+
+<main class="container">
+	<section class="hero">
+		<p class="eyebrow">MakerSpace Storage Management</p>
+		<h1>Track equipment, manage stock, and lend with confidence.</h1>
+		<p class="lead">
+			Keep inventory accurate across shelves, approve student borrow requests,
+			and know exactly what is available, reserved, or on loan.
+		</p>
+		<div class="hero-actions" sec:authorize="!isAuthenticated()">
+			<a class="button" th:href="@{/login}">Log in to continue</a>
+		</div>
+		<div class="hero-actions" sec:authorize="isAuthenticated()">
+			<span class="signed-in">Signed in as <strong sec:authentication="name">user</strong></span>
+		</div>
+	</section>
+
+	<section class="grid">
+		<article class="card">
+			<h2>Inventory tracking</h2>
+			<p>Stock is tracked per item and storage location, with on-hand, reserved and on-loan quantities.</p>
+		</article>
+		<article class="card">
+			<h2>Borrow and return</h2>
+			<p>Students request equipment, staff approve and fulfil it, and partial returns are supported.</p>
+		</article>
+		<article class="card">
+			<h2>Audit and history</h2>
+			<p>Every stock adjustment and loan is recorded so you can see what changed and who changed it.</p>
+		</article>
+	</section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

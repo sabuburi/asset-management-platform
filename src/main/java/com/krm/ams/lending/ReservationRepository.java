@@ -17,9 +17,14 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 	@Query("select r from Reservation r where r.id = :id")
 	Optional<Reservation> findByIdForUpdate(@Param("id") Long id);
 
-	List<Reservation> findByRequesterIdOrderByCreatedAtDesc(Long requesterId);
+	@Query("select r from Reservation r join fetch r.requester join fetch r.item left join fetch r.location left join fetch r.decidedBy where r.id = :id")
+	Optional<Reservation> findByIdWithDetails(@Param("id") Long id);
 
-	List<Reservation> findByStatusOrderByCreatedAtDesc(ReservationStatus status);
+	@Query("select r from Reservation r join fetch r.requester join fetch r.item left join fetch r.location left join fetch r.decidedBy where r.requester.id = :requesterId order by r.createdAt desc, r.id desc")
+	List<Reservation> findByRequesterIdWithDetails(@Param("requesterId") Long requesterId);
+
+	@Query("select r from Reservation r join fetch r.requester join fetch r.item left join fetch r.location left join fetch r.decidedBy where r.status = :status order by r.createdAt desc, r.id desc")
+	List<Reservation> findByStatusWithDetails(@Param("status") ReservationStatus status);
 
 	List<Reservation> findByStatusAndDesiredUntilBefore(ReservationStatus status, Instant cutoff);
 

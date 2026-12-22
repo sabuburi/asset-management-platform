@@ -45,6 +45,17 @@ public class UserService {
 		return users.findById(id).orElseThrow(() -> new UserNotFoundException("User " + id + " not found"));
 	}
 
+	@Transactional(readOnly = true)
+	public User getByEmail(String email) {
+		return users.findByEmailIgnoreCase(email)
+			.orElseThrow(() -> new UserNotFoundException("User '" + email + "' not found"));
+	}
+
+	@Transactional(readOnly = true)
+	public java.util.List<User> listUsers() {
+		return users.findAllByOrderByEmailAsc();
+	}
+
 	private static String normalizeEmail(String email) {
 		if (email == null || email.isBlank()) {
 			throw new IllegalArgumentException("Email is required");
